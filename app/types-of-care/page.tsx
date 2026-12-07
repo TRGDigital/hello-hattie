@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { JsonLd, itemListLd, pageLd } from '@/components/JsonLd'
 import Link from 'next/link'
 import { SERVICES } from '@/content/services'
 import { CtaBand, PageHero } from '@/components/Blocks'
@@ -16,6 +17,8 @@ export default function TypesOfCare() {
         <div className="grid-3">{SERVICES.map((s) => <Link className="card" key={s.slug} href={`/${s.slug}`}><h3>{s.name}</h3><p>{s.short}</p><b className="more">Find out more</b></Link>)}</div>
         <p>Not sure which is right? Try <Link href="/tools/which-care-is-right">which type of care is right</Link>.</p>
       </div></section>
+      <JsonLd data={pageLd('/types-of-care', 'Types of care at home', 'CollectionPage')} />
+      <JsonLd data={itemListLd('Types of care at home', SERVICES.map((s) => ({ name: s.name, path: `/${s.slug}` })))} />
       <CtaBand />
     </>
   )

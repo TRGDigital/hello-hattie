@@ -13,7 +13,7 @@ const ADDRESS = 'Suite Ra01, 195-197 Wood Street, London, England, E17 3NU'
 const Mail = () => <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
 
 export default function Privacy() {
-  return <LegalPage title="Privacy notice" updated={UPDATED} sections={[
+  return <LegalPage path="/privacy" title="Privacy notice" updated={UPDATED} sections={[
     { id: 'who', heading: 'Who we are', body: <>
       <p>{BRAND.name} is a trading name of TRG Digital Ltd, a company registered in England and Wales with company number 11731704, whose registered office is at {ADDRESS}. TRG Digital Ltd is registered with the Information Commissioner’s Office (registration ZC221613).</p>
       <p>We are the controller of the personal information you give us through the {BRAND.name} website and matching service. This notice explains what we collect, why, who we share it with and your rights. It should be read with our <Link href="/terms">terms and conditions</Link> and <Link href="/cookies">cookie policy</Link>.</p>

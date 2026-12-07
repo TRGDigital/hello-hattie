@@ -29,6 +29,11 @@ export function itemListLd(name: string, items: { name: string; path: string }[]
   return { '@type': 'ItemList', name, numberOfItems: items.length, itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${BRAND.url}${x.path}` })) }
 }
 
+/** The page itself, for pages with no more specific type of their own. */
+export function pageLd(path: string, name: string, type: 'WebPage' | 'CollectionPage' | 'Blog' = 'WebPage') {
+  return { '@type': type, '@id': `${BRAND.url}${path}#page`, url: `${BRAND.url}${path}`, name, inLanguage: 'en-GB', isPartOf: { '@id': `${BRAND.url}/#site` }, publisher: { '@id': ORG_ID } }
+}
+
 /** A free tool on the site. */
 export function toolLd(o: { name: string; description: string; path: string; category: string }) {
   return { '@type': 'WebApplication', name: o.name, description: o.description, url: `${BRAND.url}${o.path}`, applicationCategory: o.category, operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, offers: FREE, provider: { '@id': ORG_ID } }

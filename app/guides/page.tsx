@@ -1,4 +1,4 @@
-import { JsonLd, itemListLd } from '@/components/JsonLd'
+import { JsonLd, itemListLd, pageLd } from '@/components/JsonLd'
 import { articlePath } from '@/content/articles'
 import type { Metadata } from 'next'
 import { getArticles, withSeo } from '@/lib/cms'
@@ -35,6 +35,7 @@ export default async function Guides() {
           <p>Our free tool asks about the help needed, nights, living arrangements and space at home, then points you to the type of care that is a good place to start.</p>
         </StoryPanel>
       </div></section>
+      <JsonLd data={pageLd('/guides', 'Guides to arranging care at home', 'CollectionPage')} />
       <JsonLd data={itemListLd('Guides to arranging care at home', guides.map((a) => ({ name: a.title, path: articlePath(a) })))} />
       <CtaBand />
     </>

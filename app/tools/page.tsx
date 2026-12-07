@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { JsonLd, itemListLd, pageLd } from '@/components/JsonLd'
 import { Crumbs } from '@/components/Blocks'
 import { DarkFeature, StoryPanel } from '@/components/Feature'
 import { CalcMock, FundingMock, WhichMock } from '@/components/tools/Mockups'
@@ -18,6 +19,8 @@ export async function generateMetadata() { return withSeo('/tools', BASE_META) }
 export default function ToolsPage() {
   return (
     <>
+      <JsonLd data={pageLd('/tools', 'Free tools for planning care at home', 'CollectionPage')} />
+      <JsonLd data={itemListLd('Care at home tools', [{ name: 'Care cost calculator', path: '/tools/care-cost-calculator' }, { name: 'Which type of care is right?', path: '/tools/which-care-is-right' }, { name: 'Funding checker', path: '/tools/funding-checker' }])} />
       <section className="blog-head"><div className="in">
         <Crumbs items={[{ label: 'Tools' }]} />
         <div className="blog-title">

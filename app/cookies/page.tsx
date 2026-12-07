@@ -26,7 +26,7 @@ const ROWS: { name: string; by: string; type: string; purpose: string; lasts: st
 ]
 
 export default function Cookies() {
-  return <LegalPage title="Cookie policy" updated={UPDATED} sections={[
+  return <LegalPage path="/cookies" title="Cookie policy" updated={UPDATED} sections={[
     { id: 'about', heading: 'About this policy', body: <>
       <p>This cookie policy explains how {BRAND.name} (“we”, “us” or “our”) uses cookies and similar technologies on our website. It should be read alongside our <Link href="/privacy">privacy notice</Link>, which explains how we collect and use your personal information more generally.</p>
       <p>{BRAND.name} is a trading name of TRG Digital Ltd, a company registered in England and Wales with company number 11731704, whose registered office is at {ADDRESS}.</p>

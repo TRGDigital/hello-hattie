@@ -15,7 +15,7 @@ export type Row = {
   status: 'draft' | 'published'; published_at: string | null; updated_at: string; id?: string; created_at?: string
 }
 export type ListRow = { kind: string; slug: string; status: string }
-export type Deps = { rpc: <T = unknown>(action: string, args?: Record<string, unknown>) => Promise<T>; refresh: () => void; now?: () => Date }
+export type Deps = { rpc: <T = unknown>(action: string, args?: Record<string, unknown>) => Promise<T>; refresh: () => void; announce?: (paths: string[]) => Promise<void>; now?: () => Date }
 export type Res = { status: number; body: Record<string, unknown> }
 const fail = (status: number, error: string): Res => ({ status, body: { ok: false, error } })
 const ok = (body: Record<string, unknown>): Res => ({ status: 200, body: { ok: true, ...body } })
@@ -142,6 +142,7 @@ export async function publish(d: Deps, b: SlugBody): Promise<Res> {
   const at = (row.published_at ?? (d.now?.() ?? new Date()).toISOString())
   await save(d, row, 'published', at)
   d.refresh()
+  await d.announce?.([`/blog/${row.slug}`, '/blog'])
   return ok({ status: 'published', url: url(row.slug), published_at: at })
 }
 
@@ -150,6 +151,7 @@ export async function unpublish(d: Deps, b: SlugBody): Promise<Res> {
   if (row.status === 'draft') return ok({ status: 'draft' })
   await save(d, row, 'draft', null)
   d.refresh()
+  await d.announce?.([`/blog/${row.slug}`, '/blog'])
   return ok({ status: 'draft' })
 }
 

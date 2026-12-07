@@ -5,6 +5,7 @@ import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { MobileBar } from '@/components/Blocks'
 import { BRAND } from '@/lib/site'
+import { authorRef } from '@/components/JsonLd'
 import { Attribution } from '@/components/Attribution'
 import { Analytics } from '@/components/Analytics'
 import { CONSENT_DEFAULT } from '@/lib/analytics'
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               '@type': 'Organization', '@id': `${BRAND.url}/#org`, name: BRAND.name, url: BRAND.url,
               logo: { '@type': 'ImageObject', url: `${BRAND.url}/brand/hello-hattie-mark-512.png`, width: 512, height: 512 }, email: BRAND.email,
               contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', email: BRAND.email, areaServed: 'GB', availableLanguage: 'en-GB' },
-              founder: { '@id': `${BRAND.url}/about#len-burgess` },
+              founder: authorRef,
               description: 'A free service that matches families in England with a CQC-registered home care agency near them.',
               parentOrganization: { '@type': 'Organization', name: 'TRG Digital Ltd', url: 'https://www.trgdigital.co.uk' },
               address: { '@type': 'PostalAddress', streetAddress: 'Suite Ra01, 195-197 Wood Street', addressLocality: 'London', postalCode: 'E17 3NU', addressCountry: 'GB' },

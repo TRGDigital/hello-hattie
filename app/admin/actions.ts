@@ -5,12 +5,19 @@ import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { put } from '@vercel/blob'
 import { adminRpc } from '@/lib/admin-db'
+import { indexNow } from '@/lib/indexnow'
+import { articlePath } from '@/content/articles'
+import { getIntros } from '@/lib/cms'
 import { checkPassword, hashPassword, makeSession, requireAdmin, sessionCookie, COOKIE } from '@/lib/admin-auth'
 import type { ArticleRow } from '@/lib/cms'
 
 // Everything the admin can change. Each action checks the session first, and every save clears
 // the 'cms' cache so the public site picks up the change on the next visit.
 const refresh = () => { revalidateTag('cms'); revalidatePath('/', 'layout') }
+type Live = { kind: ArticleRow['kind']; slug: string; status: string } | null
+const storedArticle = (slug: string) => (slug ? adminRpc<Live>('article_get', { slug }).catch(() => null) : Promise.resolve(null))
+/** The article's own address and the list page it appears on. */
+const articlePaths = (a: { kind: ArticleRow['kind']; slug: string }) => { const p = articlePath(a as Parameters<typeof articlePath>[0]); return [p, p.slice(0, p.lastIndexOf('/'))] }
 
 // ---------- login ----------
 const attempts = new Map<string, number[]>()
@@ -54,17 +61,22 @@ export async function saveArticle(a: ArticleInput): Promise<{ error?: string; sl
     faqs: a.faqs.map((f) => ({ q: f.q.trim(), a: f.a.trim() })).filter((f) => f.q && f.a),
     sources: a.sources.map((s) => ({ label: s.label.trim(), url: s.url.trim() })).filter((s) => s.label && /^https?:\/\//.test(s.url)),
   }
+  const before = await storedArticle(a.old_slug ?? '')
   try { await adminRpc('article_save', { a: clean, old_slug: a.old_slug ?? '' }) } catch (e) {
     const m = e instanceof Error ? e.message : ''
     return { error: /duplicate|unique/i.test(m) ? 'Another article already uses that web address.' : m || 'Could not save.' }
   }
   refresh()
+  // Published now, or was published (so engines see it changed address or came down). Drafts stay quiet.
+  await indexNow([...(before?.status === 'published' ? articlePaths(before) : []), ...(clean.status === 'published' ? articlePaths(clean) : [])])
   return { slug }
 }
 export async function deleteArticle(slug: string) {
   requireAdmin()
+  const before = await storedArticle(slug)
   await adminRpc('article_delete', { slug })
   refresh()
+  if (before?.status === 'published') await indexNow(articlePaths(before))
   redirect('/admin/articles')
 }
 
@@ -74,6 +86,7 @@ export async function saveSeo(path: string, title: string, description: string):
   if (!path.startsWith('/')) return { error: 'Bad page address.' }
   await adminRpc('seo_save', { path, title: title.trim(), description: description.trim() })
   refresh()
+  await indexNow([path])
   return {}
 }
 /** The live page's current title and description, so the editor can show what it's replacing. */
@@ -118,14 +131,18 @@ export async function saveIntro(path: string, intro: string): Promise<{ error?: 
   const page = introPage(path)
   if (!page) return { error: 'Unknown page.' }
   const problems = checkIntro(intro, page)
+  const live = !!(await getIntros())[path]
   await adminRpc('intro_save', { path, intro: intro.replace(/\r/g, '').trim() })
   refresh()
+  if (live) await indexNow([path])
   return problems.length ? { problems } : {}
 }
 export async function setIntroStatus(paths: string[], status: 'draft' | 'published' | 'rejected', note = ''): Promise<{ error?: string }> {
   requireAdmin()
+  const live = await getIntros()
   for (const path of paths) await adminRpc('intro_status', { path, status, note })
   refresh()
   revalidatePath('/sitemap.xml')
+  await indexNow(paths.filter((p) => status === 'published' || live[p]))
   return {}
 }

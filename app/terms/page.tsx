@@ -12,7 +12,7 @@ const UPDATED = '1 October 2026'
 const ADDRESS = 'Suite Ra01, 195-197 Wood Street, London, England, E17 3NU'
 
 export default function Terms() {
-  return <LegalPage title="Terms and conditions" updated={UPDATED} sections={[
+  return <LegalPage path="/terms" title="Terms and conditions" updated={UPDATED} sections={[
     { id: 'about', heading: 'About these terms', body: <>
       <p>These terms and conditions (“Terms”) govern your use of the {BRAND.name} website at www.hellohattie.co.uk (the “Website”) and our matching service. Please read them carefully. By using the Website, or by asking us to match you with a care agency, you confirm that you accept these Terms. If you do not agree, you must not use the Website.</p>
       <p>{BRAND.name} is a trading name of TRG Digital Ltd, a company registered in England and Wales with company number 11731704, whose registered office is at {ADDRESS}. In these Terms, “we”, “us” and “our” mean TRG Digital Ltd trading as {BRAND.name}.</p>

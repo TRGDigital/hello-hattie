@@ -7,16 +7,15 @@ import { AREAS, AREAS_GENERATED, REGIONS } from '@/lib/areas'
 import { isIndexedArea } from '@/lib/area-facts'
 
 // Every indexable page. Area pages carry the date the CQC register was last pulled, articles
-// their own updated date, everything else the build date. Area pages outside the current
+// their own updated date; other pages carry no date rather than a made-up one. Area pages outside the current
 // indexing wave (lib/area-facts.ts) are noindex and left out until their intro is published in
 // /admin/intros, which releases them.
 export const revalidate = 3600
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [ARTICLES, INTROS] = await Promise.all([getArticles(), getIntros()])
   const u = (p: string) => `${BRAND.url}${p}`
-  const built = new Date()
   const areasAt = new Date(AREAS_GENERATED)
-  const page = (p: string, priority: number, lastModified = built) => ({ url: u(p), lastModified, priority })
+  const page = (p: string, priority: number, lastModified?: Date) => ({ url: u(p), ...(lastModified ? { lastModified } : {}), priority })
   const areaSvc = SERVICES.filter((s) => s.areaPages)
   return [
     page('/', 1),

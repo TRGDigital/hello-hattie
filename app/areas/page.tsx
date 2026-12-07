@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { JsonLd, itemListLd, pageLd } from '@/components/JsonLd'
 import Link from 'next/link'
 import { REGIONS, TOTAL_AGENCIES } from '@/lib/areas'
 import { CtaBand, PageHero } from '@/components/Blocks'
@@ -21,6 +22,8 @@ export default function Areas() {
           </div>
         ))}
       </div></section>
+      <JsonLd data={pageLd('/areas', 'Areas we cover', 'CollectionPage')} />
+      <JsonLd data={itemListLd('Regions we cover', REGIONS.map((r) => ({ name: r.name, path: `/home-care/${r.slug}` })))} />
       <CtaBand />
     </>
   )

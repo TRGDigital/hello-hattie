@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react'
 import { Crumbs } from '@/components/Blocks'
+import { JsonLd, pageLd } from '@/components/JsonLd'
 
 /** Layout shared by the terms, privacy notice and cookie policy: title and date, a sticky contents
  *  list, and the text. Pass the sections in order; each becomes "1. Heading" with its own anchor. */
-export function LegalPage({ title, updated, intro, sections }: {
-  title: string; updated: string; intro?: ReactNode
+export function LegalPage({ path, title, updated, intro, sections }: {
+  path: string; title: string; updated: string; intro?: ReactNode
   sections: { id: string; heading: string; body: ReactNode }[]
 }) {
   return (
     <>
+      <JsonLd data={pageLd(path, title)} />
       <section className="blog-head"><div className="in">
         <Crumbs items={[{ label: title }]} />
         <div className="blog-title">
