@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3210",
+    "test": "node --test tests/",
     "build": "next build",
     "start": "next start",
     "areas": "node scripts/build-areas.mjs",
