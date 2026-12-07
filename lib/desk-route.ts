@@ -11,7 +11,7 @@ export const deps: Deps = {
   refresh: () => { revalidateTag('cms'); revalidatePath('/', 'layout'); revalidatePath('/blog'); revalidatePath('/sitemap.xml') },
 }
 export async function run(req: Request, fn: () => Promise<Res>) {
-  const denied = checkAuth(req.headers.get('authorization'), process.env.DESK_TOKEN)
+  const denied = checkAuth(req.headers.get('authorization'), process.env.DESK_TOKEN || process.env.DESK_TOKEN_HELLOHATTIE_NEW)
   if (denied) return NextResponse.json(denied.body, { status: denied.status })
   try { const r = await fn(); return NextResponse.json(r.body, { status: r.status }) }
   catch { return NextResponse.json({ ok: false, error: 'Server error' }, { status: 500 }) }
