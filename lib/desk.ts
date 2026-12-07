@@ -36,6 +36,9 @@ export const decode = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, 
   return ENT[e.toLowerCase()] ?? m
 })
 export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+/** Links are stored inside the plain text as [anchor](address) and drawn as links by components/RichText. */
+const keepLinks = (s: string) => s.replace(/<a\b[^>]*?href\s*=\s*["']((?:https?:\/\/|\/)[^"'\s)]*)["'][^>]*>([\s\S]*?)<\/a\s*>/gi, (_, href: string, label: string) => `[${label.replace(/<[^>]*>/g, '').replace(/[\[\]]/g, '')}](${href})`)
+const withLinks = (s: string) => escapeHtml(s).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]*)\)/g, '<a href="$2">$1</a>')
 const text = (s: string) => decode(s.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim()
 
 /** Removes script/style/iframe blocks, event handler attributes and javascript: URLs. */
@@ -54,7 +57,7 @@ export function htmlToSections(html: string): { sections: Section[]; lead: strin
   const re = /<(h[1-6]|p|li)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi
   let cur: Section | null = null, m: RegExpExecArray | null
   while ((m = re.exec(clean))) {
-    const tag = m[1].toLowerCase(), t = text(m[2])
+    const tag = m[1].toLowerCase(), t = text(keepLinks(m[2]))
     if (!t) continue
     if (tag[0] === 'h') { if (tag === 'h1') continue; cur = { heading: t, paragraphs: [] }; sections.push(cur) }
     else if (!cur) { if (tag === 'p') lead.push(t) }
@@ -64,8 +67,8 @@ export function htmlToSections(html: string): { sections: Section[]; lead: strin
   return { sections, lead }
 }
 export function sectionsToHtml(sections: Section[] | null): string {
-  return (sections ?? []).map((s) => `<h2>${escapeHtml(s.heading)}</h2>` + s.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')
-    + (s.bullets?.length ? `<ul>${s.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>` : '')).join('\n')
+  return (sections ?? []).map((s) => (s.heading ? `<h2>${escapeHtml(s.heading)}</h2>` : '') + s.paragraphs.map((p) => `<p>${withLinks(p)}</p>`).join('')
+    + (s.bullets?.length ? `<ul>${s.bullets.map((b) => `<li>${withLinks(b)}</li>`).join('')}</ul>` : '')).join('\n')
 }
 
 // ---------- images ----------
@@ -176,13 +179,14 @@ export async function draft(d: Deps, b: Record<string, any>): Promise<Res> {
   if (existing && existing.kind !== 'blog') return fail(409, 'That slug belongs to another kind of article')
   if (existing && existing.status === 'published') return fail(409, 'That article is published; unpublish it first')
   const row: Row = {
-    kind: 'blog', slug, title, summary: str(b.excerpt, 400) || lead.join(' ').slice(0, 400), meta_title: str(b.meta_title, 120), meta_description: str(b.meta_description, 300),
+    kind: 'blog', slug, title, summary: str(b.excerpt, 400) || lead.join(' ').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').slice(0, 400), meta_title: str(b.meta_title, 120), meta_description: str(b.meta_description, 300),
     category: existing?.category ?? null, image_src: image_src ?? existing?.image_src ?? null, image_brief: image_src ? image_brief : existing?.image_brief ?? null,
-    sections, faqs, sources, status: 'draft', published_at: null, updated_at: '',
+    // paragraphs before the first heading are the post's opening: kept as a section with no heading
+    sections: lead.length ? [{ heading: '', paragraphs: lead }, ...sections] : sections, faqs, sources, status: 'draft', published_at: null, updated_at: '',
   }
   await d.rpc('article_save', {
     a: { kind: 'blog', slug, title, summary: row.summary, meta_title: row.meta_title, meta_description: row.meta_description, category: row.category, image_src: row.image_src,
-      image_brief: row.image_brief, sections, faqs, sources, status: 'draft' },
+      image_brief: row.image_brief, sections: row.sections, faqs, sources, status: 'draft' },
     old_slug: existing ? slug : '',
   })
   d.refresh()

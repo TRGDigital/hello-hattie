@@ -64,7 +64,7 @@ test('draft creates, updates, and refuses published', async () => {
   const r = await draft(m.deps, body)
   assert.deepEqual(r.body, { ok: true, id: 'new-one', slug: 'new-one', status: 'draft', created: true })
   const a = m.calls.find((c) => c.action === 'article_save')!.args.a
-  assert.equal(a.status, 'draft'); assert.equal(a.image_src, '/images/h.jpg'); assert.deepEqual(a.sections, [{ heading: 'One', paragraphs: ['Hello there & you'], bullets: ['x'] }])
+  assert.equal(a.status, 'draft'); assert.equal(a.image_src, '/images/h.jpg'); assert.deepEqual(a.sections, [{ heading: '', paragraphs: ['lead'] }, { heading: 'One', paragraphs: ['Hello there & you'], bullets: ['x'] }])
   assert.equal(JSON.stringify(a).includes('alert'), false)
   const upd = mock([row({ slug: 'new-one' })]); assert.equal((await draft(upd.deps, body)).body.created, false)
   const pub = mock([row({ slug: 'new-one', status: 'published' })]); assert.equal((await draft(pub.deps, body)).status, 409)

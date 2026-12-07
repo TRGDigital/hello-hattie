@@ -10,6 +10,7 @@ import { PostSidebar } from '@/components/PostSidebar'
 import { authorRef } from '@/components/JsonLd'
 import { makeLinker } from '@/lib/autolink'
 import { Slot } from '@/components/Slot'
+import { rich } from '@/components/RichText'
 
 const idOf = (h: string) => h.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
@@ -41,14 +42,14 @@ export function ArticleView({ a, crumb, all }: { a: Article; crumb: { href: stri
             {a.sections.length > 2 && (
               <nav className="toc" aria-label="On this page">
                 <p className="eyebrow">On this page</p>
-                <ol>{a.sections.map((s) => <li key={s.heading}><a href={`#${idOf(s.heading)}`}>{s.heading}</a></li>)}</ol>
+                <ol>{a.sections.filter((s) => s.heading).map((s) => <li key={s.heading}><a href={`#${idOf(s.heading)}`}>{s.heading}</a></li>)}</ol>
               </nav>
             )}
             {a.sections.map((s, i) => (
               <div key={s.heading} className="post-sec">
-                <h2 id={idOf(s.heading)}>{s.heading}</h2>
-                {s.paragraphs.map((p) => <p key={p}>{link(p)}</p>)}
-                {s.bullets && <ul className="checklist">{s.bullets.map((b) => <li key={b}>{link(b)}</li>)}</ul>}
+                {s.heading && <h2 id={idOf(s.heading)}>{s.heading}</h2>}
+                {s.paragraphs.map((p) => <p key={p}>{rich(p, link)}</p>)}
+                {s.bullets && <ul className="checklist">{s.bullets.map((b) => <li key={b}>{rich(b, link)}</li>)}</ul>}
                 {i === midAt && a.sections.length > 3 && (
                   <aside className="post-cta">
                     <p className="eyebrow">Free for families</p>
