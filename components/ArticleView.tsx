@@ -36,7 +36,7 @@ export function ArticleView({ a, crumb, all }: { a: Article; crumb: { href: stri
               <img src={AUTHOR.photo} alt={AUTHOR.name} width={56} height={56} />
               <div><p><b>Written by {AUTHOR.name}</b>, {AUTHOR.role}</p><p className="bio">{AUTHOR.bio}</p></div>
             </div>
-            <Slot className="post-hero" brief={a.image?.brief ?? a.title} src={a.image?.src} sizes="(max-width: 1000px) 100vw, 1080px" priority />
+            <Slot className="post-hero" brief={a.image?.brief ?? a.title} src={a.image?.src} sizes="(max-width: 1000px) 100vw, 970px" priority />
             <p className="post-lede">{a.summary}</p>
             {a.sections.length > 2 && (
               <nav className="toc" aria-label="On this page">
