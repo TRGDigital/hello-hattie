@@ -21,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/', 1),
     ...['/types-of-care', '/how-it-works', '/costs', '/areas'].map((p) => page(p, 0.9)),
     ...SERVICES.map((s) => page(`/${s.slug}`, 0.9)),
-    ...['/tools', '/tools/care-cost-calculator', '/tools/which-care-is-right', '/tools/funding-checker', '/guides', '/blog', '/for-agencies', '/about'].map((p) => page(p, 0.7)),
+    ...['/tools', '/tools/care-cost-calculator', '/tools/which-care-is-right', '/tools/funding-checker', '/guides', '/blog', '/for-agencies', '/about', '/contact'].map((p) => page(p, 0.7)),
     ...ARTICLES.map((a) => page(articlePath(a), 0.7, new Date(a.updated))),
     ...areaSvc.flatMap((s) => REGIONS.map((r) => page(`/${s.slug}/${r.slug}`, 0.6, areasAt))),
     ...areaSvc.flatMap((s) => AREAS.map((a) => {

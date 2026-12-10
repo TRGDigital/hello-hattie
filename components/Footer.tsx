@@ -59,6 +59,7 @@ export function Footer() {
           <div><h3>About</h3><ul>
             <li><Link href="/how-it-works">How it works</Link></li>
             <li><Link href="/about">About us</Link></li>
+            <li><Link href="/contact">Contact us</Link></li>
             <li><Link href="/for-agencies">For care agencies</Link></li>
             <li><Link href="/privacy">Privacy</Link></li>
             <li><Link href="/terms">Terms</Link></li>
