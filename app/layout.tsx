@@ -8,6 +8,7 @@ import { BRAND } from '@/lib/site'
 import { authorRef } from '@/components/JsonLd'
 import { Attribution } from '@/components/Attribution'
 import { Analytics } from '@/components/Analytics'
+import { HubYardzChat } from '@/components/HubYardz'
 import { CONSENT_DEFAULT } from '@/lib/analytics'
 
 const atkinson = Atkinson_Hyperlegible({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-atkinson', display: 'swap' })
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <MobileBar />
         <Attribution />
+        <HubYardzChat siteKey="fr_pk_okU4R-7Pd9CGAYNLH5NMDF-L" off={['/admin']} lift={86} />
         {BRAND.live && <Analytics />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org',
