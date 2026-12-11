@@ -1,11 +1,13 @@
 'use client'
 import { useState } from 'react'
+import { ThankYou } from './ThankYou'
 
 // Messages go to the team's shared inbox (HubYardz).
 const SEND_TO = 'https://hubyardz.com/api/in/form/fr_pk_okU4R-7Pd9CGAYNLH5NMDF-L'
 
 export function ContactForm() {
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
+  const [sent, setSent] = useState({ name: '', email: '' })
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (state === 'sending') return
@@ -13,10 +15,11 @@ export function ContactForm() {
     setState('sending')
     try {
       const res = await fetch(SEND_TO, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(f), _page: window.location.href }) })
+      if (res.ok) setSent({ name: String(f.get('name') ?? ''), email: String(f.get('email') ?? '') })
       setState(res.ok ? 'done' : 'error')
     } catch { setState('error') }
   }
-  if (state === 'done') return <div className="panel line" role="status"><h2>Thank you</h2><p>We have your message and will reply by email.</p></div>
+  if (state === 'done') return <div className="panel line"><ThankYou name={sent.name} email={sent.email} onAgain={() => setState('idle')} /></div>
   return (
     <form className="tool" action={SEND_TO} method="post" onSubmit={submit} style={{ position: 'relative' }}>
       <div className="field"><label htmlFor="c-name">Your name</label><input id="c-name" name="name" type="text" required maxLength={100} autoComplete="name" /></div>
